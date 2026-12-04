@@ -1,3 +1,4 @@
+import base64
 # -*- coding: utf-8 -*-
 import io
 import json
@@ -9,7 +10,7 @@ import zipfile
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from .bncc_catalogo import BNCC_CATALOGO, DISCIPLINA_PROFILES
 from .gemini_service import generate_multidisciplinary_exam
@@ -137,7 +138,8 @@ async def api_compile_pdfs(
     layout: str = Form("1col"),
     estilo_dissertativa: str = Form("linhas"),
     mostrar_bncc: bool = Form(False),
-    incluir_slides: bool = Form(True),
+    incluir_slides: bool = Form(False),
+    incluir_latex: bool = Form(False),
     textos_json: str = Form("[]"),
     questoes_json: str = Form(...),
     logo_file: Optional[UploadFile] = File(None),
@@ -204,19 +206,23 @@ async def api_compile_pdfs(
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
 
-        zip_buf = io.BytesIO()
-        with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
-            for tex_name in pdfs_to_build:
-                pdf_name = tex_name.replace(".tex", ".pdf")
-                zf.write(os.path.join(tmpdir, pdf_name), pdf_name)
-            for tex_name in files_to_write:
-                zf.write(os.path.join(tmpdir, tex_name), f"fonte_latex/{tex_name}")
-            if os.path.isfile(os.path.join(tmpdir, logo_filename)):
-                zf.write(os.path.join(tmpdir, logo_filename), f"fonte_latex/{logo_filename}")
-        zip_buf.seek(0)
+        output_files = []
+        for tex_name in pdfs_to_build:
+            pdf_name = tex_name.replace(".tex", ".pdf")
+            with open(os.path.join(tmpdir, pdf_name), "rb") as pf:
+                output_files.append({
+                    "filename": pdf_name,
+                    "mime": "application/pdf",
+                    "b64": base64.b64encode(pf.read()).decode("ascii"),
+                })
 
-        return StreamingResponse(
-            zip_buf,
-            media_type="application/zip",
-            headers={"Content-Disposition": 'attachment; filename="Prova_BNCC_Multidisciplinar_PDFs.zip"'},
-        )
+        if incluir_latex:
+            for tex_name in files_to_write:
+                with open(os.path.join(tmpdir, tex_name), "rb") as tf:
+                    output_files.append({
+                        "filename": tex_name,
+                        "mime": "text/plain;charset=utf-8",
+                        "b64": base64.b64encode(tf.read()).decode("ascii"),
+                    })
+
+        return JSONResponse({"files": output_files})

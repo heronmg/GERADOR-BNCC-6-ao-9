@@ -214,49 +214,70 @@
       </div>
     </section>
 
-    <!-- Passo 3: Revisão de Textos + Questões e Download -->
-    <section id="step3" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+    <!-- Passo 3: Baixar PDFs e Menu Opcional de Edição -->
+    <section id="step3" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">3</span>
           <div>
-            <h2 class="text-lg font-semibold text-slate-900">Revisar Textos de Apoio, Questões e Baixar PDFs</h2>
-            <p class="text-xs text-slate-500">Edite qualquer texto, enunciado ou gabarito antes de gerar o pacote final.</p>
+            <h2 class="text-lg font-semibold text-slate-900">Prova Pronta — Baixar PDFs</h2>
+            <p id="examSummary" class="text-xs text-slate-500">Você já pode baixar a Prova e o Gabarito em PDF, ou abrir o editor abaixo se quiser ajustar alguma questão.</p>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnAddTexto" type="button" class="px-3 py-1.5 rounded-lg border border-purple-300 text-purple-800 hover:bg-purple-50 text-xs font-medium">+ Texto de Apoio</button>
-          <button id="btnAddObj" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium">+ Objetiva</button>
-          <button id="btnAddDiss" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium">+ Dissertativa</button>
-        </div>
+        <button id="btnToggleEditor" type="button"
+                class="px-4 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold transition self-start sm:self-auto">
+          ✏️ Revisar / Editar Questões
+        </button>
       </div>
 
-      <!-- Textos de Referência -->
-      <div id="textosWrap" class="mb-6 space-y-4 hidden">
-        <h3 class="text-sm font-bold text-purple-900">Textos de Referência (aparecem em caixas destacadas na prova)</h3>
-        <div id="textosContainer" class="space-y-4"></div>
-      </div>
-
-      <!-- Questões -->
-      <div id="questionsContainer" class="space-y-5"></div>
-
-      <div id="compileError" class="hidden mt-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 whitespace-pre-wrap"></div>
-
-      <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5 text-sm text-slate-700">
+      <!-- Opções e Botão de Download Imediato -->
+      <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-2 text-sm text-slate-700">
+          <p class="text-xs font-semibold text-emerald-900">Incluídos por padrão: <strong>Prova.pdf</strong> e <strong>Gabarito_Resolucao.pdf</strong> (arquivos separados, sem ZIP)</p>
           <label class="flex items-center gap-2">
             <input id="mostrarBncc" type="checkbox" class="h-4 w-4 text-indigo-600 rounded border-slate-300" />
-            Mostrar código da habilidade BNCC no enunciado da prova do aluno
+            Mostrar código da habilidade BNCC no enunciado da prova
           </label>
           <label class="flex items-center gap-2">
             <input id="incluirSlides" type="checkbox" class="h-4 w-4 text-indigo-600 rounded border-slate-300" />
-            Gerar também <strong>Slides_Correcao.pdf</strong> (além de Prova.pdf e Gabarito_Resolucao.pdf)
+            Gerar também <strong>Slides_Correcao.pdf</strong>
+          </label>
+          <label class="flex items-center gap-2">
+            <input id="incluirLatex" type="checkbox" class="h-4 w-4 text-indigo-600 rounded border-slate-300" />
+            Baixar também os arquivos-fonte LaTeX (<code>.tex</code>)
           </label>
         </div>
         <button id="btnCompilar" type="button"
-                class="w-full md:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
-          📄 Gerar e Baixar PDFs (.zip)
+                class="w-full md:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition shrink-0">
+          📄 Baixar PDFs Agora
         </button>
+      </div>
+
+      <div id="compileError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 whitespace-pre-wrap"></div>
+
+      <!-- Links individuais de fallback (caso o navegador bloqueie múltiplos downloads automáticos) -->
+      <div id="downloadsBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+        <p class="text-xs font-medium text-slate-600">Downloads iniciados! Se o navegador bloqueou algum arquivo, toque nos botões individuais abaixo:</p>
+        <div id="downloadLinks" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Painel Retrátil de Edição -->
+      <div id="editorPanel" class="hidden pt-4 border-t border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-slate-800">Editor de Textos e Questões</span>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnAddTexto" type="button" class="px-3 py-1.5 rounded-lg border border-purple-300 text-purple-800 hover:bg-purple-50 text-xs font-medium">+ Texto de Apoio</button>
+            <button id="btnAddObj" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium">+ Objetiva</button>
+            <button id="btnAddDiss" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium">+ Dissertativa</button>
+          </div>
+        </div>
+
+        <div id="textosWrap" class="space-y-4 hidden">
+          <h3 class="text-sm font-bold text-purple-900">Textos de Referência (aparecem em caixas destacadas na prova)</h3>
+          <div id="textosContainer" class="space-y-4"></div>
+        </div>
+
+        <div id="questionsContainer" class="space-y-5"></div>
       </div>
     </section>
   </main>
@@ -674,6 +695,13 @@
         questoesState = data.questoes || [];
         renderTextos();
         renderQuestions();
+        document.getElementById("examSummary").textContent =
+          `Gerado com sucesso: ${questoesState.length} questão(ões)` +
+          (textosState.length ? ` e ${textosState.length} texto(s) de apoio.` : ".") +
+          " Você já pode baixar os PDFs ou clicar em Revisar / Editar Questões.";
+        document.getElementById("editorPanel").classList.add("hidden");
+        document.getElementById("btnToggleEditor").textContent = `✏️ Revisar / Editar Questões (${questoesState.length})`;
+        document.getElementById("downloadsBox").classList.add("hidden");
         document.getElementById("step3").classList.remove("hidden");
         document.getElementById("step3").scrollIntoView({ behavior: "smooth" });
       } catch (err) {
@@ -685,10 +713,30 @@
       }
     });
 
+    document.getElementById("btnToggleEditor").addEventListener("click", () => {
+      const panel = document.getElementById("editorPanel");
+      const btn = document.getElementById("btnToggleEditor");
+      const isHidden = panel.classList.toggle("hidden");
+      btn.textContent = isHidden
+        ? `✏️ Revisar / Editar Questões (${questoesState.length})`
+        : "🔽 Ocultar Editor de Questões";
+    });
+
+    function b64ToBlob(b64, mime) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
     document.getElementById("btnCompilar").addEventListener("click", async () => {
       const btn = document.getElementById("btnCompilar");
       const errBox = document.getElementById("compileError");
+      const dlBox = document.getElementById("downloadsBox");
+      const dlLinks = document.getElementById("downloadLinks");
       errBox.classList.add("hidden");
+      dlBox.classList.add("hidden");
+      dlLinks.innerHTML = "";
 
       if (!questoesState.length) {
         errBox.textContent = "Adicione pelo menos uma questão antes de baixar.";
@@ -713,6 +761,7 @@
       fd.append("estilo_dissertativa", estiloDissSelect.value);
       fd.append("mostrar_bncc", document.getElementById("mostrarBncc").checked ? "true" : "false");
       fd.append("incluir_slides", document.getElementById("incluirSlides").checked ? "true" : "false");
+      fd.append("incluir_latex", document.getElementById("incluirLatex").checked ? "true" : "false");
       fd.append("textos_json", JSON.stringify(textosState));
       fd.append("questoes_json", JSON.stringify(questoesState));
 
@@ -721,29 +770,44 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "⏳ Compilando Prova, Gabarito e Slides em PDF...";
+      btn.textContent = "⏳ Compilando PDFs...";
 
       try {
         const res = await fetch("/api/compile-pdfs", { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
           throw new Error(data.detail || "Erro ao compilar PDFs.");
         }
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "Prova_BNCC_Multidisciplinar_PDFs.zip";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+
+        const files = data.files || [];
+        dlBox.classList.remove("hidden");
+
+        files.forEach((f, idx) => {
+          const blob = b64ToBlob(f.b64, f.mime);
+          const url = URL.createObjectURL(blob);
+
+          const linkBtn = document.createElement("a");
+          linkBtn.href = url;
+          linkBtn.download = f.filename;
+          linkBtn.className = "px-3 py-1.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-semibold shadow-sm";
+          linkBtn.textContent = "⬇️ " + f.filename;
+          dlLinks.appendChild(linkBtn);
+
+          setTimeout(() => {
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = f.filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }, idx * 400);
+        });
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "📄 Gerar e Baixar PDFs (.zip)";
+        btn.textContent = "📄 Baixar PDFs Agora";
       }
     });
   </script>
