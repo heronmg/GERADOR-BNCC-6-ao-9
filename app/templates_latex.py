@@ -32,9 +32,39 @@ def sanitize_latex_text(text: str) -> str:
         "≠": r"\neq ",
         "≈": r"\approx ",
         "π": r"\pi ",
+        "→": r"\rightarrow ",
+        "←": r"\leftarrow ",
+        "↔": r"\leftrightarrow ",
+        "⇒": r"\Rightarrow ",
+        "•": "-",
+        "€": "EUR ",
+        # Símbolos fonéticos (IPA) usados em Português e Inglês
+        "ʃ": "ch",
+        "ʒ": "j",
+        "ʎ": "lh",
+        "ɲ": "nh",
+        "ɾ": "r",
+        "ʁ": "rr",
+        "ɛ": "é",
+        "ɔ": "ó",
+        "ə": "e",
+        "ɐ": "a",
+        "ɪ": "i",
+        "ʊ": "u",
+        "æ": "ae",
+        "ʌ": "a",
+        "θ": "th",
+        "ð": "dh",
+        "ŋ": "ng",
+        "ˈ": "'",
+        "ˌ": ",",
+        "ː": ":",
     }
     for ch, rep in unicode_map.items():
         s = s.replace(ch, rep)
+
+    # Remove qualquer outro caractere Unicode fora do Latin-1 (ord > 255) para nunca travar o pdflatex
+    s = "".join(c for c in s if ord(c) <= 255)
 
     # 3. Se houver quantidade ímpar de $ não escapados, remove o último $ solto
     dollars = list(re.finditer(r"(?<!\\)\$", s))
@@ -48,7 +78,7 @@ def sanitize_latex_text(text: str) -> str:
     opt_arg = r"(?:\s*\[[^\]]*\])?"
     math_token_re = re.compile(
         rf"(?:[A-Za-z0-9)\]]+(?:\s*[\^_]\s*(?:{brace_arg}|\\[A-Za-z]+|[A-Za-z0-9+\-]+))+"
-        rf"|\\(?:d?frac|sqrt|times|div|cdot|pi|pm|leq|geq|neq|approx|angle|triangle|overline|widehat|sin|cos|tan|text){opt_arg}(?:\s*{brace_arg})*)"
+        rf"|\\(?:d?frac|sqrt|times|div|cdot|pi|pm|leq|geq|neq|approx|angle|triangle|overline|widehat|sin|cos|tan|text|rightarrow|leftarrow|leftrightarrow|Rightarrow){opt_arg}(?:\s*{brace_arg})*)"
     )
 
     out = []
